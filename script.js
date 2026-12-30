@@ -1,74 +1,116 @@
-let jogadorAtual = "X";
-let tabuleiro = ["", "", "", "", "", "", "", "", ""];
-const mensagem = document.querySelector(".message");
-const resultado = document.querySelector("#resultado");
-const celulas = document.querySelectorAll(".celula");
+const TEXT = {
+  en: {
+    title: 'Tic-tac-toe', mode: 'Play against', computer: 'Computer', friend: 'A friend', restart: 'New round', reset: 'Clear score', draws: 'Draws', board: 'Board',
+    turn: (p) => `${p}'s turn`, thinking: 'The computer is thinking', won: (p) => `${p} won`, draw: 'Draw', cell: (n, mark) => `Cell ${n}, ${mark ?? 'empty'}`,
+  },
+  pt: {
+    title: 'Jogo da velha', mode: 'Jogar contra', computer: 'Computador', friend: 'Outra pessoa', restart: 'Nova rodada', reset: 'Zerar placar', draws: 'Empates', board: 'Tabuleiro',
+    turn: (p) => `Vez de ${p}`, thinking: 'O computador está pensando', won: (p) => `${p} venceu`, draw: 'Deu velha', cell: (n, mark) => `Casa ${n}, ${mark ?? 'vazia'}`,
+  },
+};
+const language = navigator.language.toLowerCase().startsWith('pt') ? 'pt' : 'en';
+const text = TEXT[language];
+const COMPUTER = 'O';
+const COMPUTER_DELAY = 400;
 
-function criarConfetes() {
-    for (let i = 0; i < 150; i++) {
-        const confete = document.createElement("div");
-        confete.classList.add("confete");
-        confete.style.left = Math.random() * 100 + "vw";
-        confete.style.top = -10 + "px";
-        confete.style.width = Math.random() * 10 + 5 + "px";
-        confete.style.height = Math.random() * 15 + 5 + "px";
-        confete.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
-        confete.style.animationDuration = (Math.random() * 3 + 2) + "s";
-        document.body.appendChild(confete);
-        setTimeout(() => confete.remove(), 4000);
-    }
+const $ = (selector) => document.querySelector(selector);
+const cells = [...document.querySelectorAll('.cell')];
+const mode = $('#mode');
+
+let board;
+let turn;
+let starter = 'X';
+let timer;
+let score = { X: 0, O: 0, draw: 0 };
+
+const computerTurn = () => mode.value === 'computer' && turn === COMPUTER;
+
+function render() {
+  const { winner, line, over } = Game.result(board);
+  cells.forEach((cell, index) => {
+    const mark = board[index];
+    cell.textContent = mark ?? '';
+    cell.dataset.mark = mark ?? '';
+    cell.classList.toggle('winning', line.includes(index));
+    cell.setAttribute('aria-label', text.cell(index + 1, mark));
+    // aria-disabled keeps the cell focusable, so the keyboard does not lose its place.
+    cell.setAttribute('aria-disabled', String(Boolean(mark) || over || computerTurn()));
+  });
+  $('#status').textContent = winner ? text.won(winner) : over ? text.draw : computerTurn() ? text.thinking : text.turn(turn);
+  $('#score-x').textContent = score.X;
+  $('#score-o').textContent = score.O;
+  $('#score-draw').textContent = score.draw;
 }
 
-function verificarVencedor() {
-    const combinacoesVencedoras = [
-        [0, 1, 2], [3, 4, 5], [6, 7, 8], 
-        [0, 3, 6], [1, 4, 7], [2, 5, 8], 
-        [0, 4, 8], [2, 4, 6]
-    ];
-    for (let combo of combinacoesVencedoras) {
-        const [a, b, c] = combo;
-        if (tabuleiro[a] && tabuleiro[a] === tabuleiro[b] && tabuleiro[a] === tabuleiro[c]) {
-            setTimeout(() => {
-                resultado.textContent = `Jogador ${tabuleiro[a]} venceu!`;
-                criarConfetes();
-                setTimeout(reiniciarJogo, 4000);
-            }, 300);
-            return;
-        }
-    }
-    if (!tabuleiro.includes("")) {
-        setTimeout(() => {
-            resultado.textContent = "Deu velha!";
-            setTimeout(reiniciarJogo, 3000);
-        }, 300);
-    }
+function mark(cell) {
+  board = Game.play(board, cell, turn);
+  const { winner, over } = Game.result(board);
+  if (over) {
+    score[winner ?? 'draw'] += 1;
+    if (winner) celebrate();
+  } else {
+    turn = Game.other(turn);
+  }
+  render();
+  if (!over) playComputer();
 }
 
-function lidarComClique(event) {
-    const index = event.target.getAttribute("data-index");
-    if (tabuleiro[index] === "") {
-        tabuleiro[index] = jogadorAtual;
-        event.target.textContent = jogadorAtual;
-        event.target.classList.add("taken");
-        setTimeout(() => {
-            verificarVencedor();
-            jogadorAtual = jogadorAtual === "X" ? "O" : "X";
-            mensagem.textContent = `Vez do jogador: ${jogadorAtual}`;
-        }, 100);
-    }
+function playComputer() {
+  if (computerTurn()) timer = setTimeout(() => mark(Game.bestMove(board, COMPUTER)), COMPUTER_DELAY);
 }
 
-function reiniciarJogo() {
-    tabuleiro.fill("", 0, 9);
-    celulas.forEach(celula => {
-        celula.textContent = "";
-        celula.classList.remove("taken");
-    });
-    resultado.textContent = "";
-    jogadorAtual = "X";
-    mensagem.textContent = `Vez do jogador: X`;
+function startRound() {
+  clearTimeout(timer);
+  board = Game.emptyBoard();
+  turn = starter;
+  starter = Game.other(starter); // Who starts alternates.
+  render();
+  playComputer();
 }
 
-celulas.forEach(celula => {
-    celula.addEventListener("click", lidarComClique);
+function startMatch() {
+  score = { X: 0, O: 0, draw: 0 };
+  starter = 'X';
+  startRound();
+}
+
+function celebrate() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('i');
+    piece.className = 'confetti';
+    piece.style.left = `${Math.random() * 100}vw`;
+    piece.style.backgroundColor = `hsl(${Math.random() * 360} 85% 55%)`;
+    piece.style.animationDuration = `${Math.random() * 1.5 + 1.5}s`;
+    piece.addEventListener('animationend', () => piece.remove());
+    document.body.append(piece);
+  }
+}
+
+$('.board').addEventListener('click', ({ target }) => {
+  const index = cells.indexOf(target);
+  if (index >= 0 && target.getAttribute('aria-disabled') === 'false') mark(index);
 });
+
+$('.board').addEventListener('keydown', (event) => {
+  const index = cells.indexOf(event.target);
+  const [row, column] = [Math.floor(index / 3), index % 3];
+  const next = {
+    ArrowUp: [row - 1, column], ArrowDown: [row + 1, column], ArrowLeft: [row, column - 1], ArrowRight: [row, column + 1],
+  }[event.key];
+  if (index < 0 || !next) return;
+  event.preventDefault();
+  if (next.every((position) => position >= 0 && position < 3)) cells[next[0] * 3 + next[1]].focus();
+});
+
+$('#restart').addEventListener('click', startRound);
+$('#reset').addEventListener('click', startMatch);
+mode.addEventListener('change', startMatch);
+
+document.documentElement.lang = language === 'pt' ? 'pt-BR' : 'en';
+document.title = text.title;
+document.querySelectorAll('[data-text]').forEach((element) => {
+  element.textContent = text[element.dataset.text];
+});
+$('.board').setAttribute('aria-label', text.board);
+startMatch();

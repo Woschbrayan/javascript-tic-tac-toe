@@ -1,25 +1,46 @@
-<html lang="pt-br">
-<head>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jogo da Velha</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Tic-tac-toe for two people or against the computer.">
+    <title>Tic-tac-toe</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d2b3a'/><path d='m9 9 14 14M23 9 9 23' stroke='%23ffb454' stroke-width='4' stroke-linecap='round'/></svg>">
     <link rel="stylesheet" href="style.css">
-</head>
-<body>
-    <div class="message">Vez do jogador: X</div>
-    <div class="resultado" id="resultado"></div>
-    <div class="container" id="tabuleiro">
-        <div class="celula" data-index="0"></div>
-        <div class="celula" data-index="1"></div>
-        <div class="celula" data-index="2"></div>
-        <div class="celula" data-index="3"></div>
-        <div class="celula" data-index="4"></div>
-        <div class="celula" data-index="5"></div>
-        <div class="celula" data-index="6"></div>
-        <div class="celula" data-index="7"></div>
-        <div class="celula" data-index="8"></div>
-    </div>
-    <button class="reiniciar-btn" onclick="reiniciarJogo()">Reiniciar</button>
+  </head>
+  <body>
+    <main>
+      <h1 data-text="title">Tic-tac-toe</h1>
+      <label>
+        <span data-text="mode">Play against</span>
+        <select id="mode">
+          <option value="computer" data-text="computer">Computer</option>
+          <option value="friend" data-text="friend">A friend</option>
+        </select>
+      </label>
+      <p id="status" role="status"></p>
+      <div class="board" role="group">
+        <button type="button" class="cell"></button>
+        <button type="button" class="cell"></button>
+        <button type="button" class="cell"></button>
+        <button type="button" class="cell"></button>
+        <button type="button" class="cell"></button>
+        <button type="button" class="cell"></button>
+        <button type="button" class="cell"></button>
+        <button type="button" class="cell"></button>
+        <button type="button" class="cell"></button>
+      </div>
+      <dl class="score">
+        <div><dt>X</dt><dd id="score-x">0</dd></div>
+        <div><dt data-text="draws">Draws</dt><dd id="score-draw">0</dd></div>
+        <div><dt>O</dt><dd id="score-o">0</dd></div>
+      </dl>
+      <div class="actions">
+        <button type="button" id="restart" data-text="restart">New round</button>
+        <button type="button" id="reset" class="plain" data-text="reset">Clear score</button>
+      </div>
+    </main>
+    <script src="game.js"></script>
     <script src="script.js"></script>
-</body>
+  </body>
 </html>
