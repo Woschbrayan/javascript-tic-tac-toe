@@ -15,8 +15,8 @@ A small two-player browser game built with vanilla HTML, CSS and JavaScript. Thi
 Open `index.html` in a browser after cloning or downloading the repository.
 
 ```bash
-git clone https://github.com/Woschbrayan/JogoDaVelha.git
-cd JogoDaVelha
+git clone https://github.com/Woschbrayan/javascript-tic-tac-toe.git
+cd javascript-tic-tac-toe
 ```
 
 ## Implementation
