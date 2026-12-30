@@ -1,31 +1,30 @@
-# Jogo da Velha com HTML, CSS e JavaScript
+# Tic-Tac-Toe
 
-## Sobre o Projeto
-Este é um jogo da velha (tic-tac-toe) totalmente funcional desenvolvido usando apenas **HTML, CSS e JavaScript puro**. O jogo permite que dois jogadores joguem alternadamente e inclui animações especiais quando há um vencedor.
+A small two-player browser game built with vanilla HTML, CSS and JavaScript. This is an early frontend learning project.
 
-## Recursos
- Interface simples e responsiva 📱  
- Confetes animados ao vencer 🎉  
- Mensagem de vitória ou empate 🏆  
- Reinício automático após alguns segundos 🔄  
- Estilização moderna com **CSS Grid** e **Flexbox**  
+## Features
 
-## Como Jogar
-1. Basta abrir o **index.html** no navegador.  
-2. Dois jogadores alternam os cliques nos quadrados.  
-3. O jogo verifica automaticamente se há um vencedor.  
-4. Se alguém vencer, os confetes caem e uma mensagem aparece.  
-5. Se ninguém vencer, aparece a mensagem **"Deu velha!"** e o jogo reinicia automaticamente.  
+- Alternating X and O turns on a 3×3 board.
+- Win and draw detection.
+- Confetti animation after a win.
+- Automatic board reset.
+- No backend or external dependencies required.
 
+## How to play
 
-## Tecnologias Utilizadas
-<div style="display: flex; align-items: center; gap: 10px;">
-    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" width="50px" alt="HTML5">
-    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" width="50px" alt="CSS3">
-    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" width="50px" alt="JavaScript">
-</div>
+Open `index.html` in a browser after cloning or downloading the repository.
 
-## Como Executar
-1. Faça o download ou clone este repositório:
 ```bash
 git clone https://github.com/Woschbrayan/JogoDaVelha.git
+cd JogoDaVelha
+```
+
+## Implementation
+
+- `index.html` — Game layout.
+- `style.css` — Board styling and animations.
+- `script.js` — State, event handling, winning combinations and reset logic.
+
+The project demonstrates basic client-side state management, DOM events and JavaScript control flow. The interface is in Portuguese.
+
+**Author:** [Brayan Wosch](https://github.com/Woschbrayan)
